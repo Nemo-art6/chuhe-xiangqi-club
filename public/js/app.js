@@ -257,6 +257,14 @@
 
     subEl.textContent = `第 ${engine.fullmoveNumber} 回合 · 共 ${engine.history.length} 步`;
 
+    const btnDrawAi = $('btnDrawAi');
+    if (btnDrawAi) {
+      btnDrawAi.disabled = state.mode !== 'ai' || Boolean(engine.result);
+    }
+    const btnDrawLocal = $('btnDrawLocal');
+    if (btnDrawLocal) {
+      btnDrawLocal.disabled = state.mode !== 'local' || Boolean(engine.result);
+    }
     const btnResignAi = $('btnResignAi');
     if (btnResignAi) {
       btnResignAi.disabled = state.mode !== 'ai' || Boolean(engine.result);
@@ -481,6 +489,34 @@
     state.legalMoves = [];
     sound.playGameEnd(false);
     renderBoard();
+  }
+
+  function handleOfflineDraw() {
+    if (engine.result || state.aiThinking) return;
+    if (state.mode === 'local') {
+      if (!window.confirm('雙方確定要協議和棋嗎？')) return;
+      engine.result = { winner: 'draw', reason: 'draw_agreement' };
+      state.selected = null;
+      state.legalMoves = [];
+      sound.playGameEnd(true);
+      renderBoard();
+      return;
+    }
+
+    if (state.mode === 'ai') {
+      const aiSide = XiangqiEngine.opponent(state.aiPlayerSide);
+      const aiScore = XiangqiAI.evaluateBoard(engine, aiSide);
+      if (aiScore > 150) {
+        showToast('AI 目前子力或局面佔優，婉拒了和棋請求');
+        return;
+      }
+      engine.result = { winner: 'draw', reason: 'draw_agreement' };
+      state.selected = null;
+      state.legalMoves = [];
+      sound.playGameEnd(true);
+      showToast('AI 同意和棋，本局和局！');
+      renderBoard();
+    }
   }
 
   function switchMode(newMode) {
@@ -758,6 +794,8 @@
     $('btnNewLocalGame').addEventListener('click', startNewLocalOrAiGame);
     $('btnUndoLocal').addEventListener('click', handleLocalUndo);
     $('btnUndoLocal2').addEventListener('click', handleLocalUndo);
+    $('btnDrawAi').addEventListener('click', handleOfflineDraw);
+    $('btnDrawLocal').addEventListener('click', handleOfflineDraw);
     $('btnResignAi').addEventListener('click', handleOfflineResign);
     $('btnResignLocal').addEventListener('click', handleOfflineResign);
     $('chkAutoFlip').addEventListener('change', (e) => {
