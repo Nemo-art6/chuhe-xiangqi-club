@@ -781,9 +781,43 @@
       renderBoard();
     });
 
+    function updateSoundUI() {
+      const pct = Math.round(sound.volume * 100);
+      $('volumeSlider').value = String(pct);
+      $('volumeValue').textContent = `${pct}%`;
+      $('btnSound').textContent = (sound.enabled && pct > 0) ? '🔊' : '🔇';
+    }
+
+    // 載入儲存的音量設定
+    try {
+      const savedVol = localStorage.getItem('chuhe_volume');
+      const savedEnabled = localStorage.getItem('chuhe_sound_enabled');
+      if (savedVol !== null) sound.setVolume(parseFloat(savedVol));
+      if (savedEnabled !== null) sound.enabled = savedEnabled !== 'false';
+    } catch {}
+    updateSoundUI();
+
     $('btnSound').addEventListener('click', () => {
       sound.enabled = !sound.enabled;
-      $('btnSound').textContent = sound.enabled ? '🔊 音效' : '🔇 靜音';
+      if (sound.enabled && sound.volume === 0) {
+        sound.setVolume(0.8);
+      }
+      try {
+        localStorage.setItem('chuhe_sound_enabled', String(sound.enabled));
+        localStorage.setItem('chuhe_volume', String(sound.volume));
+      } catch {}
+      updateSoundUI();
+    });
+
+    $('volumeSlider').addEventListener('input', (e) => {
+      const val = parseInt(e.target.value, 10);
+      sound.setVolume(val / 100);
+      sound.enabled = val > 0;
+      try {
+        localStorage.setItem('chuhe_volume', String(sound.volume));
+        localStorage.setItem('chuhe_sound_enabled', String(sound.enabled));
+      } catch {}
+      updateSoundUI();
     });
 
     document.querySelectorAll('.mode-tab').forEach((tab) => {
