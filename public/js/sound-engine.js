@@ -7,19 +7,33 @@
   class SoundEngine {
     constructor() {
       this.enabled = true;
+      this.volume = 0.8;
       this.ctx = null;
+      this.masterGain = null;
+    }
+
+    setVolume(vol) {
+      const clamped = Math.max(0, Math.min(1, Number(vol)));
+      this.volume = Number.isFinite(clamped) ? clamped : 0.8;
+      if (this.masterGain && this.ctx) {
+        this.masterGain.gain.setValueAtTime(this.enabled ? this.volume : 0, this.ctx.currentTime);
+      }
     }
 
     _ensureCtx() {
-      if (!this.enabled) return null;
+      if (!this.enabled || this.volume <= 0) return null;
       if (!this.ctx) {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return null;
         this.ctx = new AudioCtx();
+        this.masterGain = this.ctx.createGain();
+        this.masterGain.gain.setValueAtTime(this.volume, this.ctx.currentTime);
+        this.masterGain.connect(this.ctx.destination);
       }
       if (this.ctx.state === 'suspended') {
         this.ctx.resume().catch(() => {});
       }
+      this.masterGain.gain.setValueAtTime(this.volume, this.ctx.currentTime);
       return this.ctx;
     }
 
@@ -39,7 +53,7 @@
       gain.gain.exponentialRampToValueAtTime(0.001, now + (isCapture ? 0.12 : 0.085));
 
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(this.masterGain);
       osc.start(now);
       osc.stop(now + 0.13);
 
@@ -64,7 +78,7 @@
 
       noise.connect(filter);
       filter.connect(nGain);
-      nGain.connect(ctx.destination);
+      nGain.connect(this.masterGain);
       noise.start(now);
     }
 
@@ -80,7 +94,7 @@
         gain.gain.setValueAtTime(0.16, now + idx * 0.08);
         gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.22);
         osc.connect(gain);
-        gain.connect(ctx.destination);
+        gain.connect(this.masterGain);
         osc.start(now + idx * 0.08);
         osc.stop(now + idx * 0.08 + 0.24);
       });
@@ -99,7 +113,7 @@
         gain.gain.setValueAtTime(0.15, now + idx * 0.1);
         gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.1 + 0.35);
         osc.connect(gain);
-        gain.connect(ctx.destination);
+        gain.connect(this.masterGain);
         osc.start(now + idx * 0.1);
         osc.stop(now + idx * 0.1 + 0.36);
       });
