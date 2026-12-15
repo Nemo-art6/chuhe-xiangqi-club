@@ -1,0 +1,13 @@
+{
+  "name": "chuhe-xiangqi-club",
+  "version": "1.0.0",
+  "description": "楚河象棋社 · Chuhe Xiangqi Club - 零相依中國象棋網站（支援人機對戰、本機雙人、內網區網開房與 Cloudflare Tunnel 外網連線）",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/xiangqi-engine.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
