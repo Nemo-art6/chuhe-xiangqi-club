@@ -257,6 +257,11 @@
 
     subEl.textContent = `第 ${engine.fullmoveNumber} 回合 · 共 ${engine.history.length} 步`;
 
+    const btnResignAi = $('btnResignAi');
+    if (btnResignAi) {
+      btnResignAi.disabled = state.mode !== 'ai' || Boolean(engine.result);
+    }
+
     // 時鐘
     if (state.mode === 'online' && !state.onlineClocks.unlimited) {
       const now = Date.now();
@@ -453,6 +458,19 @@
     state.selected = null;
     state.legalMoves = [];
     state.reviewIndex = null;
+    renderBoard();
+  }
+
+  function handleAiResign() {
+    if (state.mode !== 'ai' || engine.result || state.aiThinking) return;
+    if (!window.confirm('確定要向 AI 認輸嗎？')) return;
+    engine.result = {
+      winner: XiangqiEngine.opponent(state.aiPlayerSide),
+      reason: 'resign'
+    };
+    state.selected = null;
+    state.legalMoves = [];
+    sound.playGameEnd(false);
     renderBoard();
   }
 
@@ -731,6 +749,7 @@
     $('btnNewLocalGame').addEventListener('click', startNewLocalOrAiGame);
     $('btnUndoLocal').addEventListener('click', handleLocalUndo);
     $('btnUndoLocal2').addEventListener('click', handleLocalUndo);
+    $('btnResignAi').addEventListener('click', handleAiResign);
     $('chkAutoFlip').addEventListener('change', (e) => {
       state.autoFlipLocal = e.target.checked;
     });
