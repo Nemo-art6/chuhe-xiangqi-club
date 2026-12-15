@@ -27,7 +27,11 @@
           </select>
         </label>
         <button id="btnFlipBoard" class="btn btn-ghost" title="翻轉棋盤視角">⇅ 翻轉</button>
-        <button id="btnSound" class="btn btn-ghost" title="開啟/關閉音效">🔊 音效</button>
+        <div class="volume-control" title="手動調節音量大小">
+          <button id="btnSound" class="btn btn-ghost btn-sm" type="button" title="開啟/關閉音效">🔊</button>
+          <input id="volumeSlider" type="range" min="0" max="100" value="80" aria-label="音量大小" />
+          <span id="volumeValue" class="volume-value">80%</span>
+        </div>
       </div>
     </header>
 
