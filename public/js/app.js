@@ -26,7 +26,9 @@
     lastClockSyncAt: 0,
     onlineActiveTurn: 'r',
     onlinePlayersReady: false,
-    networkInfo: { lanUrls: [], publicUrl: '' }
+    networkInfo: { lanUrls: [], publicUrl: '' },
+    activeLinkType: null, // 'public' | 'lan'
+    qrCollapsed: false
   };
 
   const $ = (id) => document.getElementById(id);
@@ -487,31 +489,47 @@
       .catch(() => {});
   }
 
-  function updateInviteUrls() {
-    if (!state.roomCode) return;
+  function getInviteLinks() {
+    if (!state.roomCode) return { lanUrl: '', pubUrl: '' };
     const lanBase = (state.networkInfo.lanUrls && state.networkInfo.lanUrls[0]) || window.location.origin;
     const lanUrl = `${lanBase}/?room=${state.roomCode}`;
-    $('lanInviteUrl').value = lanUrl;
-    if (typeof XiangqiQR !== 'undefined') {
-      XiangqiQR.renderToCanvas($('lanQrCanvas'), lanUrl, 148);
-    }
-
     const pubBase = state.networkInfo.publicUrl || (
       !/^(localhost|127\.0\.0\.1|192\.168\.|10\.|172\.)/.test(window.location.hostname)
         ? window.location.origin
         : ''
     );
-    if (pubBase) {
-      const pubUrl = `${pubBase}/?room=${state.roomCode}`;
-      $('publicInviteWrap').classList.remove('hidden');
-      $('publicInviteUrl').value = pubUrl;
-      $('publicQrCard').classList.remove('hidden');
-      if (typeof XiangqiQR !== 'undefined') {
-        XiangqiQR.renderToCanvas($('publicQrCanvas'), pubUrl, 148);
+    const pubUrl = pubBase ? `${pubBase}/?room=${state.roomCode}` : '';
+    return { lanUrl, pubUrl };
+  }
+
+  function updateInviteUrls() {
+    if (!state.roomCode) return;
+    const { lanUrl, pubUrl } = getInviteLinks();
+
+    $('roomInviteCodeText').textContent = state.roomCode.split('').join(' ');
+    $('tabPublicLink').disabled = !pubUrl;
+
+    if (!state.activeLinkType) {
+      state.activeLinkType = pubUrl ? 'public' : 'lan';
+    } else if (state.activeLinkType === 'public' && !pubUrl) {
+      state.activeLinkType = 'lan';
+    }
+
+    const isPublic = state.activeLinkType === 'public' && Boolean(pubUrl);
+    $('tabPublicLink').classList.toggle('active', isPublic);
+    $('tabLanLink').classList.toggle('active', !isPublic);
+
+    const activeUrl = isPublic ? pubUrl : lanUrl;
+    $('activeInviteUrl').value = activeUrl;
+    $('qrFeatureDesc').textContent = isPublic
+      ? '已套用外網穿透網址，手機使用 4G/5G 或任何網路掃碼皆可直接連線。'
+      : '已套用內網區網網址，請確認手機與電腦連上同一個 Wi-Fi 後掃碼入座。';
+
+    if (typeof XiangqiQR !== 'undefined' && activeUrl) {
+      XiangqiQR.renderToCanvas($('roomQrCanvas'), activeUrl, 132);
+      if (!$('qrZoomModal').classList.contains('hidden')) {
+        XiangqiQR.renderToCanvas($('qrZoomCanvas'), activeUrl, 240);
       }
-    } else {
-      $('publicInviteWrap').classList.add('hidden');
-      $('publicQrCard').classList.add('hidden');
     }
   }
 
@@ -606,6 +624,15 @@
     $('onlineRoomBox').classList.remove('hidden');
     $('chatCard').classList.remove('hidden');
     $('btnOnlineRematch').classList.toggle('hidden', !engine.result || state.myRole === 'spectator');
+
+    const rolePill = $('roomRolePill');
+    rolePill.classList.toggle('red', state.myRole === 'r');
+    rolePill.textContent = state.myRole === 'r' ? '您執紅棋' : state.myRole === 'b' ? '您執黑棋' : '觀戰中';
+
+    $('roomWaitText').textContent = state.onlinePlayersReady
+      ? '👥 對手已入座，祝對弈愉快！'
+      : '👥 等待對手掃碼或輸入邀請碼加入…';
+    $('roomWaitDot').classList.toggle('ready', state.onlinePlayersReady);
 
     const isPlayer = state.myRole === 'r' || state.myRole === 'b';
     $('btnOnlineUndo').disabled = !isPlayer || Boolean(engine.result) || engine.history.length === 0;
@@ -718,11 +745,40 @@
       online.joinRoom(code).catch((err) => showToast(err.message));
     });
 
-    $('btnCopyLanUrl').addEventListener('click', () => {
-      copyToClipboard($('lanInviteUrl').value, '內網連線網址');
+    $('btnCopyRoomCode').addEventListener('click', () => {
+      if (state.roomCode) copyToClipboard(state.roomCode, '邀請碼');
     });
-    $('btnCopyPublicUrl').addEventListener('click', () => {
-      copyToClipboard($('publicInviteUrl').value, '外網邀請連結');
+    $('btnCopyActiveUrl').addEventListener('click', () => {
+      const label = state.activeLinkType === 'public' ? '外網邀請連結' : '內網區網連結';
+      copyToClipboard($('activeInviteUrl').value, label);
+    });
+    $('tabPublicLink').addEventListener('click', () => {
+      state.activeLinkType = 'public';
+      updateInviteUrls();
+    });
+    $('tabLanLink').addEventListener('click', () => {
+      state.activeLinkType = 'lan';
+      updateInviteUrls();
+    });
+    $('btnToggleQr').addEventListener('click', () => {
+      state.qrCollapsed = !state.qrCollapsed;
+      $('qrFeatureBox').classList.toggle('hidden', state.qrCollapsed);
+      $('btnToggleQr').textContent = state.qrCollapsed ? '⊞ 展開條碼' : '⊞ 收合條碼';
+    });
+    $('btnZoomQr').addEventListener('click', () => {
+      const activeUrl = $('activeInviteUrl').value;
+      if (!activeUrl || typeof XiangqiQR === 'undefined') return;
+      XiangqiQR.renderToCanvas($('qrZoomCanvas'), activeUrl, 240);
+      $('qrModalCode').textContent = `房號：${state.roomCode || '------'}`;
+      $('qrZoomModal').classList.remove('hidden');
+    });
+    $('btnCloseQrModal').addEventListener('click', () => {
+      $('qrZoomModal').classList.add('hidden');
+    });
+    $('qrZoomModal').addEventListener('click', (e) => {
+      if (e.target === $('qrZoomModal')) {
+        $('qrZoomModal').classList.add('hidden');
+      }
     });
 
     $('btnOnlineUndo').addEventListener('click', () => online.requestUndo());
