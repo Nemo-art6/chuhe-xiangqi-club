@@ -771,6 +771,18 @@
     rolePill.classList.toggle('red', state.myRole === 'r');
     rolePill.textContent = state.myRole === 'r' ? '您執紅棋' : state.myRole === 'b' ? '您執黑棋' : '觀戰中';
 
+    const timeLabels = {
+      none: '不限時',
+      '5+0': '5 分鐘',
+      '10+0': '10 分鐘',
+      '15+10': '15 分＋10 秒',
+      '20+0': '20 分鐘'
+    };
+    const timePill = $('roomTimePill');
+    if (timePill) {
+      timePill.textContent = `⏱ ${timeLabels[msg.timeControl] || '10 分鐘'}`;
+    }
+
     $('roomWaitText').textContent = state.onlinePlayersReady
       ? '👥 對手已入座，祝對弈愉快！'
       : '👥 等待對手掃碼或輸入邀請碼加入…';
