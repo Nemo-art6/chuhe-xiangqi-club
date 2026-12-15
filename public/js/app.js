@@ -420,9 +420,15 @@
 
     if (state.mode === 'ai') {
       state.aiDifficulty = $('aiDifficulty').value;
-      state.aiPlayerSide = $('aiPlayerSide').value;
+      const selectedSide = $('aiPlayerSide').value;
+      state.aiPlayerSide = selectedSide === 'random'
+        ? (Math.random() < 0.5 ? 'r' : 'b')
+        : selectedSide;
       state.flipped = state.aiPlayerSide === 'b';
       renderBoard();
+      if (selectedSide === 'random') {
+        showToast(state.aiPlayerSide === 'r' ? '隨機抽籤：您執紅先手' : '隨機抽籤：您執黑後手');
+      }
       if (engine.turn !== state.aiPlayerSide) {
         triggerAiMove();
       }
