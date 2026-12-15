@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>楚河象棋社 · Chuhe Xiangqi Club</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body data-theme="huangyang">
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-seal">將</div>
+        <div>
+          <h1>楚河象棋社</h1>
+          <p class="subtitle">Chuhe Xiangqi Club · 人機對弈／同機雙人／內網開房</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <label class="theme-picker" title="切換棋盤材質">
+          <span>棋盤</span>
+          <select id="themeSelect">
+            <option value="huangyang">經典黃楊木</option>
+            <option value="huali">古典花梨木</option>
+            <option value="qingshi">青石雅韻</option>
+          </select>
+        </label>
+        <button id="btnFlipBoard" class="btn btn-ghost" title="翻轉棋盤視角">⇅ 翻轉</button>
+        <button id="btnSound" class="btn btn-ghost" title="開啟/關閉音效">🔊 音效</button>
+      </div>
+    </header>
+
+    <main class="main-layout">
+      <!-- 左側：棋盤與雙方計時器 -->
+      <section class="board-column">
+        <div class="player-bar" id="topPlayerBar">
+          <div class="player-info">
+            <span class="side-badge side-b" id="topSideBadge">黑方</span>
+            <span class="player-name" id="topPlayerName">黑方棋手</span>
+            <span class="turn-dot" id="topTurnDot"></span>
+          </div>
+          <div class="clock" id="topClock">--:--</div>
+        </div>
+
+        <div class="board-frame">
+          <div class="board-surface" id="boardSurface">
+            <svg class="board-grid-svg" viewBox="0 0 900 1000" aria-hidden="true">
+              <!-- 外框 -->
+              <rect x="42" y="42" width="816" height="916" fill="none" stroke="currentColor" stroke-width="5" />
+              <rect x="50" y="50" width="800" height="900" fill="none" stroke="currentColor" stroke-width="2.2" />
+
+              <!-- 橫線 (10 條) -->
+              <g stroke="currentColor" stroke-width="2">
+                <line x1="50" y1="50" x2="850" y2="50" />
+                <line x1="50" y1="150" x2="850" y2="150" />
+                <line x1="50" y1="250" x2="850" y2="250" />
+                <line x1="50" y1="350" x2="850" y2="350" />
+                <line x1="50" y1="450" x2="850" y2="450" />
+                <line x1="50" y1="550" x2="850" y2="550" />
+                <line x1="50" y1="650" x2="850" y2="650" />
+                <line x1="50" y1="750" x2="850" y2="750" />
+                <line x1="50" y1="850" x2="850" y2="850" />
+                <line x1="50" y1="950" x2="850" y2="950" />
+              </g>
+
+              <!-- 直線（左右邊線貫通，中間 7 條在楚河漢界斷開） -->
+              <g stroke="currentColor" stroke-width="2">
+                <line x1="50" y1="50" x2="50" y2="950" />
+                <line x1="850" y1="50" x2="850" y2="950" />
+
+                <!-- 上半部直線上段 -->
+                <line x1="150" y1="50" x2="150" y2="450" />
+                <line x1="250" y1="50" x2="250" y2="450" />
+                <line x1="350" y1="50" x2="350" y2="450" />
+                <line x1="450" y1="50" x2="450" y2="450" />
+                <line x1="550" y1="50" x2="550" y2="450" />
+                <line x1="650" y1="50" x2="650" y2="450" />
+                <line x1="750" y1="50" x2="750" y2="450" />
+
+                <!-- 下半部直線下段 -->
+                <line x1="150" y1="550" x2="150" y2="950" />
+                <line x1="250" y1="550" x2="250" y2="950" />
+                <line x1="350" y1="550" x2="350" y2="950" />
+                <line x1="450" y1="550" x2="450" y2="950" />
+                <line x1="550" y1="550" x2="550" y2="950" />
+                <line x1="650" y1="550" x2="650" y2="950" />
+                <line x1="750" y1="550" x2="750" y2="950" />
+              </g>
+
+              <!-- 九宮斜線 -->
+              <g stroke="currentColor" stroke-width="2">
+                <line x1="350" y1="50" x2="550" y2="250" />
+                <line x1="550" y1="50" x2="350" y2="250" />
+                <line x1="350" y1="750" x2="550" y2="950" />
+                <line x1="550" y1="750" x2="350" y2="950" />
+              </g>
+
+              <!-- 砲位與兵位準星（由 JS 動態補全） -->
+              <g id="boardMarkersGroup" stroke="currentColor" stroke-width="2" fill="none"></g>
+
+              <!-- 楚河漢界 -->
+              <text x="240" y="514" class="river-text">楚 河</text>
+              <text x="660" y="514" class="river-text">漢 界</text>
+            </svg>
+
+            <div class="board-overlay-layer" id="boardOverlayLayer"></div>
+            <div class="board-pieces-layer" id="boardPiecesLayer"></div>
+          </div>
+        </div>
+
+        <div class="player-bar" id="bottomPlayerBar">
+          <div class="player-info">
+            <span class="side-badge side-r" id="bottomSideBadge">紅方</span>
+            <span class="player-name" id="bottomPlayerName">紅方棋手（我方）</span>
+            <span class="turn-dot active" id="bottomTurnDot"></span>
+          </div>
+          <div class="clock" id="bottomClock">--:--</div>
+        </div>
+      </section>
+
+      <!-- 右側：模式控制、內網開房與棋譜 -->
+      <aside class="control-column">
+        <!-- 對戰模式切換 -->
+        <div class="card">
+          <div class="mode-tabs" role="tablist">
+            <button class="mode-tab active" data-mode="ai">人機對戰</button>
+            <button class="mode-tab" data-mode="local">本機雙人</button>
+            <button class="mode-tab" data-mode="online">內網／線上開房</button>
+          </div>
+
+          <!-- 人機設定 -->
+          <div id="panelAi" class="mode-panel">
+            <div class="form-row">
+              <label>AI 難度
+                <select id="aiDifficulty">
+                  <option value="easy">初學棋友</option>
+                  <option value="medium" selected>社團棋手</option>
+                  <option value="hard">棋社大師</option>
+                </select>
+              </label>
+              <label>我方執子
+                <select id="aiPlayerSide">
+                  <option value="r" selected>執紅先手</option>
+                  <option value="b">執黑後手</option>
+                </select>
+              </label>
+            </div>
+            <div class="btn-group">
+              <button id="btnNewAiGame" class="btn btn-primary">開新對局</button>
+              <button id="btnUndoLocal" class="btn btn-secondary">悔棋</button>
+            </div>
+          </div>
+
+          <!-- 本機雙人設定 -->
+          <div id="panelLocal" class="mode-panel hidden">
+            <label class="checkbox-row">
+              <input type="checkbox" id="chkAutoFlip" />
+              <span>每步自動翻轉棋盤視角</span>
+            </label>
+            <div class="btn-group">
+              <button id="btnNewLocalGame" class="btn btn-primary">重新開局</button>
+              <button id="btnUndoLocal2" class="btn btn-secondary">悔棋</button>
+            </div>
+          </div>
+
+          <!-- 內網 / 線上開房設定 -->
+          <div id="panelOnline" class="mode-panel hidden">
+            <div class="online-status-bar">
+              <span class="status-pill" id="wsStatusPill">尚未連線</span>
+              <span class="room-code-badge hidden" id="roomCodeBadge">房號：------</span>
+            </div>
+
+            <!-- 尚未進房時的開房 / 進房表單 -->
+            <div id="onlineLobbyBox">
+              <div class="form-row">
+                <label>房主執子
+                  <select id="onlinePreferredSide">
+                    <option value="r" selected>執紅先手</option>
+                    <option value="b">執黑後手</option>
+                  </select>
+                </label>
+                <label>計時規則
+                  <select id="onlineTimeControl">
+                    <option value="none">不限時</option>
+                    <option value="5+0">5 分鐘</option>
+                    <option value="10+0" selected>10 分鐘</option>
+                    <option value="15+10">15 分＋10 秒</option>
+                    <option value="20+0">20 分鐘</option>
+                  </select>
+                </label>
+              </div>
+              <button id="btnCreateRoom" class="btn btn-primary btn-full">建立內網／線上對戰房</button>
+
+              <div class="divider-text"><span>或輸入 6 碼房號加入</span></div>
+              <div class="join-row">
+                <input id="inputJoinCode" type="text" maxlength="6" placeholder="輸入 6 碼房號" />
+                <button id="btnJoinRoom" class="btn btn-secondary">加入房間</button>
+              </div>
+            </div>
+
+            <!-- 進房後的房間控制與內網網址分享 -->
+            <div id="onlineRoomBox" class="hidden">
+              <div class="lan-share-box">
+                <div class="lan-share-title">內網連線網址（同 Wi-Fi 手機／電腦直接開啟）</div>
+                <div class="copy-url-row">
+                  <input id="lanInviteUrl" type="text" readonly value="" />
+                  <button id="btnCopyLanUrl" class="btn btn-secondary btn-sm">複製</button>
+                </div>
+                <div id="publicInviteWrap" class="hidden" style="margin-top: 8px;">
+                  <div class="lan-share-title">外網邀請連結</div>
+                  <div class="copy-url-row">
+                    <input id="publicInviteUrl" type="text" readonly value="" />
+                    <button id="btnCopyPublicUrl" class="btn btn-secondary btn-sm">複製</button>
+                  </div>
+                </div>
+                <div class="qr-grid">
+                  <div class="qr-card" id="lanQrCard">
+                    <canvas id="lanQrCanvas" aria-label="內網連線 QR Code"></canvas>
+                    <div class="qr-label">內網掃碼連線</div>
+                  </div>
+                  <div class="qr-card hidden" id="publicQrCard">
+                    <canvas id="publicQrCanvas" aria-label="外網連線 QR Code"></canvas>
+                    <div class="qr-label">外網掃碼連線</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="btn-group online-actions">
+                <button id="btnOnlineUndo" class="btn btn-secondary btn-sm">請求悔棋</button>
+                <button id="btnOnlineDraw" class="btn btn-secondary btn-sm">提和</button>
+                <button id="btnOnlineResign" class="btn btn-danger btn-sm">認輸</button>
+                <button id="btnLeaveRoom" class="btn btn-ghost btn-sm">離開房間</button>
+              </div>
+              <button id="btnOnlineRematch" class="btn btn-primary btn-full hidden" style="margin-top:8px;">交換執紅再戰一局</button>
+            </div>
+
+            <div class="lan-hint" id="lanHintBox">
+              提示：同區網裝置請先確認已執行 <code>start-lan.bat</code>；若手機連不上，請以系統管理員身分執行 <code>allow-lan-firewall.bat</code> 放行 3000 埠。
+            </div>
+          </div>
+        </div>
+
+        <!-- 狀態提示 -->
+        <div class="card status-card">
+          <div class="status-main" id="gameStatusText">紅方先行，請落子</div>
+          <div class="status-sub" id="gameSubStatusText">第 1 回合</div>
+        </div>
+
+        <!-- 留言對話框（進入內網／線上房間時顯示） -->
+        <div class="card chat-card hidden" id="chatCard">
+          <div class="card-header-row">
+            <h2>對局留言板</h2>
+          </div>
+          <div class="chat-messages" id="chatMessages">
+            <div class="chat-empty">尚未有留言，打聲招呼吧！</div>
+          </div>
+          <div class="chat-quick-bar">
+            <button type="button" class="btn btn-ghost btn-xs chat-quick-btn" data-text="請多指教！">請多指教</button>
+            <button type="button" class="btn btn-ghost btn-xs chat-quick-btn" data-text="好棋！">好棋！</button>
+            <button type="button" class="btn btn-ghost btn-xs chat-quick-btn" data-text="將軍！">將軍！</button>
+            <button type="button" class="btn btn-ghost btn-xs chat-quick-btn" data-text="承讓了">承讓了</button>
+          </div>
+          <div class="chat-input-row">
+            <input id="chatInput" type="text" maxlength="200" placeholder="輸入留言訊息…" />
+            <button id="btnSendChat" class="btn btn-primary btn-sm">送出</button>
+          </div>
+        </div>
+
+        <!-- 棋譜冊 -->
+        <div class="card notation-card">
+          <div class="card-header-row">
+            <h2>對局棋譜</h2>
+            <div class="notation-tools">
+              <button id="btnCopyMoves" class="btn btn-ghost btn-sm">複製棋譜</button>
+            </div>
+          </div>
+          <div class="moves-list" id="movesList">
+            <div class="empty-moves">尚無棋步記錄</div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- 對話框／通知 Toast -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="js/xiangqi-engine.js"></script>
+  <script src="js/xiangqi-ai.js"></script>
+  <script src="js/sound-engine.js"></script>
+  <script src="js/qrcode.js"></script>
+  <script src="js/online-client.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
