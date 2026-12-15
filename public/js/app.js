@@ -29,10 +29,10 @@
     networkInfo: { lanUrls: [], publicUrl: '' },
     activeLinkType: null, // 'public' | 'lan'
     qrCollapsed: false,
-    aiClocks: { r: 0, b: 0, incMs: 0, unlimited: true, lastTickAt: 0 }
+    offlineClocks: { r: 0, b: 0, incMs: 0, unlimited: true, lastTickAt: 0 }
   };
 
-  const AI_TIME_PRESETS = {
+  const OFFLINE_TIME_PRESETS = {
     none:    { baseMs: 0, incMs: 0 },
     '5+0':   { baseMs: 5 * 60 * 1000, incMs: 0 },
     '10+0':  { baseMs: 10 * 60 * 1000, incMs: 0 },
@@ -291,11 +291,11 @@
       const bMs = state.onlineActiveTurn === 'b' ? Math.max(0, state.onlineClocks.b - elapsed) : state.onlineClocks.b;
       $('topClock').textContent = formatMs(topSide === 'r' ? rMs : bMs);
       $('bottomClock').textContent = formatMs(bottomSide === 'r' ? rMs : bMs);
-    } else if (state.mode === 'ai' && !state.aiClocks.unlimited) {
+    } else if ((state.mode === 'ai' || state.mode === 'local') && !state.offlineClocks.unlimited) {
       const now = Date.now();
-      const elapsed = !engine.result ? (now - state.aiClocks.lastTickAt) : 0;
-      const rMs = engine.turn === 'r' ? Math.max(0, state.aiClocks.r - elapsed) : state.aiClocks.r;
-      const bMs = engine.turn === 'b' ? Math.max(0, state.aiClocks.b - elapsed) : state.aiClocks.b;
+      const elapsed = !engine.result ? (now - state.offlineClocks.lastTickAt) : 0;
+      const rMs = engine.turn === 'r' ? Math.max(0, state.offlineClocks.r - elapsed) : state.offlineClocks.r;
+      const bMs = engine.turn === 'b' ? Math.max(0, state.offlineClocks.b - elapsed) : state.offlineClocks.b;
       $('topClock').textContent = formatMs(topSide === 'r' ? rMs : bMs);
       $('bottomClock').textContent = formatMs(bottomSide === 'r' ? rMs : bMs);
     } else {
@@ -404,15 +404,15 @@
     }
   }
 
-  function settleAiClock(movedSide = null) {
-    if (state.mode !== 'ai' || state.aiClocks.unlimited || engine.result) return false;
+  function settleOfflineClock(movedSide = null) {
+    if ((state.mode !== 'ai' && state.mode !== 'local') || state.offlineClocks.unlimited || engine.result) return false;
     const now = Date.now();
-    const elapsed = Math.max(0, now - state.aiClocks.lastTickAt);
+    const elapsed = Math.max(0, now - state.offlineClocks.lastTickAt);
     const activeSide = movedSide || engine.turn;
-    state.aiClocks[activeSide] = Math.max(0, state.aiClocks[activeSide] - elapsed);
-    state.aiClocks.lastTickAt = now;
+    state.offlineClocks[activeSide] = Math.max(0, state.offlineClocks[activeSide] - elapsed);
+    state.offlineClocks.lastTickAt = now;
 
-    if (state.aiClocks[activeSide] <= 0) {
+    if (state.offlineClocks[activeSide] <= 0) {
       engine.result = {
         winner: XiangqiEngine.opponent(activeSide),
         reason: 'timeout'
@@ -420,13 +420,13 @@
       state.aiThinking = false;
       state.selected = null;
       state.legalMoves = [];
-      sound.playGameEnd(engine.result.winner === state.aiPlayerSide);
+      sound.playGameEnd(state.mode === 'ai' ? engine.result.winner === state.aiPlayerSide : true);
       renderBoard();
       return true;
     }
 
-    if (movedSide && state.aiClocks.incMs > 0) {
-      state.aiClocks[movedSide] += state.aiClocks.incMs;
+    if (movedSide && state.offlineClocks.incMs > 0) {
+      state.offlineClocks[movedSide] += state.offlineClocks.incMs;
     }
     return false;
   }
@@ -440,14 +440,14 @@
       return;
     }
 
-    if (state.mode === 'ai' && settleAiClock()) return;
+    if (settleOfflineClock()) return;
     const movingSide = engine.turn;
     const rec = engine.makeMove(fromR, fromC, toR, toC);
     if (!rec) return;
 
-    if (state.mode === 'ai' && !state.aiClocks.unlimited && state.aiClocks.incMs > 0 && !engine.result) {
-      state.aiClocks[movingSide] += state.aiClocks.incMs;
-      state.aiClocks.lastTickAt = Date.now();
+    if (!state.offlineClocks.unlimited && state.offlineClocks.incMs > 0 && !engine.result) {
+      state.offlineClocks[movingSide] += state.offlineClocks.incMs;
+      state.offlineClocks.lastTickAt = Date.now();
     }
 
     state.selected = null;
@@ -472,17 +472,17 @@
         state.aiThinking = false;
         return;
       }
-      if (settleAiClock()) return;
+      if (settleOfflineClock()) return;
       const aiSide = engine.turn;
       const move = XiangqiAI.chooseMove(engine, state.aiDifficulty);
       state.aiThinking = false;
       if (move) {
         const rec = engine.makeMove(move.fromR, move.fromC, move.toR, move.toC);
         if (rec) {
-          if (!state.aiClocks.unlimited && state.aiClocks.incMs > 0 && !engine.result) {
-            state.aiClocks[aiSide] += state.aiClocks.incMs;
+          if (!state.offlineClocks.unlimited && state.offlineClocks.incMs > 0 && !engine.result) {
+            state.offlineClocks[aiSide] += state.offlineClocks.incMs;
           }
-          state.aiClocks.lastTickAt = Date.now();
+          state.offlineClocks.lastTickAt = Date.now();
           playFeedbackForMove(rec);
         }
       }
@@ -497,21 +497,23 @@
     state.reviewIndex = null;
     state.aiThinking = false;
 
+    const tcEl = state.mode === 'ai' ? $('aiTimeControl') : $('localTimeControl');
+    const tcKey = tcEl ? tcEl.value : 'none';
+    const preset = OFFLINE_TIME_PRESETS[tcKey] || OFFLINE_TIME_PRESETS.none;
+    state.offlineClocks = {
+      r: preset.baseMs,
+      b: preset.baseMs,
+      incMs: preset.incMs,
+      unlimited: preset.baseMs === 0,
+      lastTickAt: Date.now()
+    };
+
     if (state.mode === 'ai') {
       state.aiDifficulty = $('aiDifficulty').value;
       const selectedSide = $('aiPlayerSide').value;
       state.aiPlayerSide = selectedSide === 'random'
         ? (Math.random() < 0.5 ? 'r' : 'b')
         : selectedSide;
-      const tcKey = $('aiTimeControl') ? $('aiTimeControl').value : 'none';
-      const preset = AI_TIME_PRESETS[tcKey] || AI_TIME_PRESETS.none;
-      state.aiClocks = {
-        r: preset.baseMs,
-        b: preset.baseMs,
-        incMs: preset.incMs,
-        unlimited: preset.baseMs === 0,
-        lastTickAt: Date.now()
-      };
       state.flipped = state.aiPlayerSide === 'b';
       renderBoard();
       if (selectedSide === 'random') {
@@ -1002,8 +1004,8 @@
     setInterval(() => {
       if (state.mode === 'online' && !state.onlineClocks.unlimited && state.onlinePlayersReady && !engine.result) {
         updateStatusAndPlayers();
-      } else if (state.mode === 'ai' && !state.aiClocks.unlimited && !engine.result) {
-        if (!settleAiClock()) {
+      } else if ((state.mode === 'ai' || state.mode === 'local') && !state.offlineClocks.unlimited && !engine.result) {
+        if (!settleOfflineClock()) {
           updateStatusAndPlayers();
         }
       }
