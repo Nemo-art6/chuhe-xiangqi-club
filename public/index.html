@@ -199,38 +199,62 @@
               </div>
             </div>
 
-            <!-- 進房後的房間控制與內網網址分享 -->
+            <!-- 進房後的對弈房間卡片 -->
             <div id="onlineRoomBox" class="hidden">
-              <div class="lan-share-box">
-                <div class="lan-share-title">內網連線網址（同 Wi-Fi 手機／電腦直接開啟）</div>
+              <div class="room-header-row">
+                <div class="room-title-group">
+                  <span class="room-status-dot"></span>
+                  <span class="room-title-text">對弈房間</span>
+                  <span class="room-role-pill" id="roomRolePill">您執紅棋</span>
+                </div>
+                <button id="btnLeaveRoom" class="btn btn-ghost btn-sm">↪ 離開</button>
+              </div>
+
+              <div class="room-invite-panel">
+                <div class="invite-top-row">
+                  <div class="invite-code-block">
+                    <div class="invite-caption">邀請碼（傳給好友）</div>
+                    <div class="invite-code-big" id="roomInviteCodeText">------</div>
+                  </div>
+                  <div class="invite-top-actions">
+                    <button id="btnCopyRoomCode" class="btn btn-secondary btn-sm">❐ 複製碼</button>
+                    <button id="btnCopyActiveUrl" class="btn btn-primary btn-sm">🔗 複製連結</button>
+                  </div>
+                </div>
+
+                <div class="network-pill-tabs">
+                  <button type="button" class="net-pill active" id="tabPublicLink" data-net="public">外網連結 (4G/遠端)</button>
+                  <button type="button" class="net-pill" id="tabLanLink" data-net="lan">內網區網連結</button>
+                </div>
+
                 <div class="copy-url-row">
-                  <input id="lanInviteUrl" type="text" readonly value="" />
-                  <button id="btnCopyLanUrl" class="btn btn-secondary btn-sm">複製</button>
+                  <input id="activeInviteUrl" type="text" readonly value="" />
+                  <button id="btnToggleQr" class="btn btn-secondary btn-sm">⊞ 收合條碼</button>
                 </div>
-                <div id="publicInviteWrap" class="hidden" style="margin-top: 8px;">
-                  <div class="lan-share-title">外網邀請連結</div>
-                  <div class="copy-url-row">
-                    <input id="publicInviteUrl" type="text" readonly value="" />
-                    <button id="btnCopyPublicUrl" class="btn btn-secondary btn-sm">複製</button>
+
+                <div class="qr-feature-box" id="qrFeatureBox">
+                  <div class="qr-canvas-wrap">
+                    <canvas id="roomQrCanvas" aria-label="對弈房間掃碼 QR Code"></canvas>
                   </div>
-                </div>
-                <div class="qr-grid">
-                  <div class="qr-card" id="lanQrCard">
-                    <canvas id="lanQrCanvas" aria-label="內網連線 QR Code"></canvas>
-                    <div class="qr-label">內網掃碼連線</div>
-                  </div>
-                  <div class="qr-card hidden" id="publicQrCard">
-                    <canvas id="publicQrCanvas" aria-label="外網連線 QR Code"></canvas>
-                    <div class="qr-label">外網掃碼連線</div>
+                  <div class="qr-feature-info">
+                    <div class="qr-feature-title">手機掃碼直接入座</div>
+                    <p class="qr-feature-desc" id="qrFeatureDesc">
+                      已套用外網穿透網址，手機使用 4G/5G 或任何網路掃碼皆可直接連線。
+                    </p>
+                    <button type="button" id="btnZoomQr" class="btn btn-ghost btn-xs">⤢ 放大掃描</button>
                   </div>
                 </div>
               </div>
 
-              <div class="btn-group online-actions">
+              <div class="room-wait-bar" id="roomWaitBar">
+                <span class="room-wait-text" id="roomWaitText">👥 等待對手掃碼或輸入邀請碼加入…</span>
+                <span class="room-wait-dot" id="roomWaitDot"></span>
+              </div>
+
+              <div class="btn-group online-actions" style="margin-top: 10px;">
                 <button id="btnOnlineUndo" class="btn btn-secondary btn-sm">請求悔棋</button>
                 <button id="btnOnlineDraw" class="btn btn-secondary btn-sm">提和</button>
                 <button id="btnOnlineResign" class="btn btn-danger btn-sm">認輸</button>
-                <button id="btnLeaveRoom" class="btn btn-ghost btn-sm">離開房間</button>
               </div>
               <button id="btnOnlineRematch" class="btn btn-primary btn-full hidden" style="margin-top:8px;">交換執紅再戰一局</button>
             </div>
@@ -285,6 +309,18 @@
 
   <!-- 對話框／通知 Toast -->
   <div class="toast-container" id="toastContainer"></div>
+
+  <!-- QR Code 放大掃描視窗 -->
+  <div class="qr-modal hidden" id="qrZoomModal" role="dialog" aria-modal="true" aria-label="放大掃描 QR Code">
+    <div class="qr-modal-card">
+      <div class="qr-modal-title" id="qrModalTitle">手機掃碼直接入座</div>
+      <div class="qr-modal-canvas-wrap">
+        <canvas id="qrZoomCanvas"></canvas>
+      </div>
+      <div class="qr-modal-code" id="qrModalCode">房號：------</div>
+      <button type="button" id="btnCloseQrModal" class="btn btn-secondary btn-full">關閉</button>
+    </div>
+  </div>
 
   <script src="js/xiangqi-engine.js"></script>
   <script src="js/xiangqi-ai.js"></script>
