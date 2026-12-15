@@ -778,3 +778,231 @@ select:focus, input[type="text"]:focus {
 .chat-input-row input {
   flex: 1;
 }
+
+/* 新版對弈房間分享卡片 */
+.room-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.room-title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.room-status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #4bc878;
+  box-shadow: 0 0 8px rgba(75, 200, 120, 0.7);
+}
+
+.room-title-text {
+  font-size: 15.5px;
+  font-weight: 700;
+}
+
+.room-role-pill {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(75, 200, 120, 0.18);
+  color: #8ce9ad;
+  border: 1px solid rgba(75, 200, 120, 0.35);
+}
+
+.room-role-pill.red {
+  background: rgba(201, 59, 43, 0.22);
+  color: #ffa89e;
+  border-color: rgba(201, 59, 43, 0.45);
+}
+
+.room-invite-panel {
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.invite-top-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.invite-caption {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+}
+
+.invite-code-big {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 5px;
+  color: var(--gold);
+}
+
+.invite-top-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.network-pill-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.net-pill {
+  border: 1px solid var(--border);
+  background: var(--bg-card-alt);
+  color: var(--text-muted);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.net-pill.active {
+  background: #2f5e48;
+  color: #fff;
+  border-color: rgba(126, 226, 154, 0.45);
+}
+
+.net-pill:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.qr-feature-box {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 10px;
+  padding: 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+}
+
+.qr-canvas-wrap {
+  background: #fff;
+  padding: 6px;
+  border-radius: 8px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+}
+
+.qr-canvas-wrap canvas {
+  display: block;
+  width: 118px;
+  height: 118px;
+}
+
+.qr-feature-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.qr-feature-title {
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.qr-feature-desc {
+  margin: 0 0 8px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.room-wait-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid var(--border);
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.room-wait-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+  flex-shrink: 0;
+}
+
+.room-wait-dot.ready {
+  background: #4bc878;
+  box-shadow: 0 0 8px rgba(75, 200, 120, 0.7);
+}
+
+/* QR 放大視窗 */
+.qr-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.72);
+  display: grid;
+  place-items: center;
+  z-index: 200;
+  padding: 20px;
+}
+
+.qr-modal-card {
+  background: var(--bg-card);
+  border: 1px solid var(--gold);
+  border-radius: 14px;
+  padding: 18px;
+  width: min(320px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.6);
+}
+
+.qr-modal-title {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.qr-modal-canvas-wrap {
+  background: #fff;
+  padding: 10px;
+  border-radius: 10px;
+}
+
+.qr-modal-canvas-wrap canvas {
+  display: block;
+  width: 220px;
+  height: 220px;
+}
+
+.qr-modal-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--gold);
+  letter-spacing: 2px;
+}
