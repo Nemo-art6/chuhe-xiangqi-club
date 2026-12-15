@@ -248,6 +248,7 @@ function createChuheServer(options = {}) {
       roomCode: room.code,
       role,
       playersReady: Boolean(room.players.r && room.players.b),
+      timeControl: room.timeControl,
       turn: room.engine.turn,
       fen: room.engine.toFEN(),
       moves: room.engine.history.map((m) => ({
