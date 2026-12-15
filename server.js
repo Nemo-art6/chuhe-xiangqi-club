@@ -312,7 +312,9 @@ function createChuheServer(options = {}) {
         leaveCurrentRoom(client);
         const code = generateRoomCode();
         const room = createRoomObj(code, msg.timeControl || '10+0');
-        const side = msg.preferredSide === 'b' ? 'b' : 'r';
+        const side = msg.preferredSide === 'random'
+          ? (Math.random() < 0.5 ? 'r' : 'b')
+          : (msg.preferredSide === 'b' ? 'b' : 'r');
         room.players[side] = client;
         client.roomCode = code;
         client.role = side;
