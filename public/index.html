@@ -172,6 +172,17 @@
 
           <!-- 本機雙人設定 -->
           <div id="panelLocal" class="mode-panel hidden">
+            <div class="form-row">
+              <label style="grid-column: 1 / -1;">對局計時
+                <select id="localTimeControl">
+                  <option value="none" selected>不限時</option>
+                  <option value="5+0">5 分鐘</option>
+                  <option value="10+0">10 分鐘</option>
+                  <option value="15+10">15 分＋10 秒</option>
+                  <option value="20+0">20 分鐘</option>
+                </select>
+              </label>
+            </div>
             <label class="checkbox-row">
               <input type="checkbox" id="chkAutoFlip" />
               <span>每步自動翻轉棋盤視角</span>
