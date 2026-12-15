@@ -261,6 +261,10 @@
     if (btnResignAi) {
       btnResignAi.disabled = state.mode !== 'ai' || Boolean(engine.result);
     }
+    const btnResignLocal = $('btnResignLocal');
+    if (btnResignLocal) {
+      btnResignLocal.disabled = state.mode !== 'local' || Boolean(engine.result);
+    }
 
     // 時鐘
     if (state.mode === 'online' && !state.onlineClocks.unlimited) {
@@ -461,11 +465,16 @@
     renderBoard();
   }
 
-  function handleAiResign() {
-    if (state.mode !== 'ai' || engine.result || state.aiThinking) return;
-    if (!window.confirm('確定要向 AI 認輸嗎？')) return;
+  function handleOfflineResign() {
+    if (engine.result || state.aiThinking) return;
+    if (state.mode !== 'ai' && state.mode !== 'local') return;
+    const resigningSide = state.mode === 'ai' ? state.aiPlayerSide : engine.turn;
+    const promptText = state.mode === 'ai'
+      ? '確定要向 AI 認輸嗎？'
+      : `確定要由${resigningSide === 'r' ? '紅方' : '黑方'}認輸嗎？`;
+    if (!window.confirm(promptText)) return;
     engine.result = {
-      winner: XiangqiEngine.opponent(state.aiPlayerSide),
+      winner: XiangqiEngine.opponent(resigningSide),
       reason: 'resign'
     };
     state.selected = null;
@@ -749,7 +758,8 @@
     $('btnNewLocalGame').addEventListener('click', startNewLocalOrAiGame);
     $('btnUndoLocal').addEventListener('click', handleLocalUndo);
     $('btnUndoLocal2').addEventListener('click', handleLocalUndo);
-    $('btnResignAi').addEventListener('click', handleAiResign);
+    $('btnResignAi').addEventListener('click', handleOfflineResign);
+    $('btnResignLocal').addEventListener('click', handleOfflineResign);
     $('chkAutoFlip').addEventListener('change', (e) => {
       state.autoFlipLocal = e.target.checked;
     });
