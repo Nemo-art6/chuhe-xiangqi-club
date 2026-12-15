@@ -1006,3 +1006,34 @@ select:focus, input[type="text"]:focus {
   color: var(--gold);
   letter-spacing: 2px;
 }
+
+/* 頂部音量滑桿控制 */
+.volume-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 2px 10px 2px 3px;
+}
+
+.volume-control .btn {
+  border: none;
+  background: transparent;
+  padding: 5px 6px;
+}
+
+.volume-control input[type="range"] {
+  width: 78px;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+
+.volume-value {
+  font-size: 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: var(--text-muted);
+  min-width: 34px;
+  text-align: right;
+}
